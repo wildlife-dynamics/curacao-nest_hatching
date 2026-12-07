@@ -437,6 +437,40 @@
           "required": [],
           "type": "object",
           "title": ""
+        },
+        "nests_map": {
+          "additionalProperties": false,
+          "properties": {
+            "legend_placement": {
+              "default": "bottom-left",
+              "description": "Map corner for the legend.",
+              "ecoscope:advanced": true,
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ],
+              "title": "Legend Placement",
+              "type": "string"
+            },
+            "scale_bar_placement": {
+              "default": "bottom-right",
+              "description": "Map corner for the scale bar.",
+              "ecoscope:advanced": true,
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ],
+              "title": "Scale Bar Placement",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "required": [],
+          "title": "Draw Nests Map"
         }
       }
     },
@@ -502,6 +536,40 @@
           "required": [],
           "type": "object",
           "title": "Nests Layer (Report)"
+        },
+        "nests_map_report": {
+          "additionalProperties": false,
+          "properties": {
+            "legend_placement": {
+              "default": "bottom-left",
+              "description": "Map corner for the legend.",
+              "ecoscope:advanced": true,
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ],
+              "title": "Legend Placement",
+              "type": "string"
+            },
+            "scale_bar_placement": {
+              "default": "bottom-right",
+              "description": "Map corner for the scale bar.",
+              "ecoscope:advanced": true,
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ],
+              "title": "Scale Bar Placement",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "required": [],
+          "title": "Draw Nests Map (Report)"
         }
       }
     }
@@ -649,7 +717,8 @@
     "Nests Map": {
       "ui:order": [
         "nests_map_max_zoom",
-        "nests_layer"
+        "nests_layer",
+        "nests_map"
       ],
       "nests_layer": {
         "ui:order": [
@@ -660,9 +729,19 @@
           "scatter_line_width",
           "tooltip_columns"
         ]
+      },
+      "nests_map": {
+        "ui:order": [
+          "legend_placement",
+          "scale_bar_placement"
+        ]
       }
     },
     "Word Report": {
+      "ui:order": [
+        "nests_layer_report",
+        "nests_map_report"
+      ],
       "nests_layer_report": {
         "ui:order": [
           "scatter_radius",
@@ -671,6 +750,12 @@
           "scatter_line_color",
           "scatter_line_width",
           "tooltip_columns"
+        ]
+      },
+      "nests_map_report": {
+        "ui:order": [
+          "legend_placement",
+          "scale_bar_placement"
         ]
       }
     },

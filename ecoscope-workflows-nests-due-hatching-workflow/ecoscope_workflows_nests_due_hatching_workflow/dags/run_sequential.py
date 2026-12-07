@@ -22,7 +22,6 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_single_value_widget_single_view as create_single_value_widget_single_view,
 )
-from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
@@ -56,6 +55,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
     generate_nests_due_report as generate_nests_due_report,
 )
 from ecoscope_workflows_ext_curacao.tasks import set_int_var as set_int_var
+from ecoscope_workflows_ext_curacao.tasks._turtle_monitoring import (
+    draw_map_curacao as draw_map_curacao,
+)
 from ecoscope_workflows_ext_custom.tasks.io import html_to_png as html_to_png
 from ecoscope_workflows_ext_custom.tasks.io import (
     remove_file_scheme as remove_file_scheme,
@@ -536,7 +538,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     nests_map = (
-        task(draw_map)
+        task(draw_map_curacao)
         .validate()
         .set_task_instance_id("nests_map")
         .handle_errors()
@@ -551,10 +553,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             tile_layers=base_maps,
             static=False,
-            output_type="html",
             title=None,
             max_zoom=nests_map_max_zoom,
-            legend_style={"placement": "bottom-right"},
             **(params.get("nests_map") or {}),
         )
         .mapvalues(argnames=["geo_layers", "view_state"], argvalues=nests_map_inputs)
@@ -764,7 +764,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     nests_map_report = (
-        task(draw_map)
+        task(draw_map_curacao)
         .validate()
         .set_task_instance_id("nests_map_report")
         .handle_errors()
@@ -781,10 +781,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             view_state=nests_view_state_report,
             tile_layers=base_maps,
             static=False,
-            output_type="html",
             title=None,
             max_zoom=nests_map_max_zoom,
-            legend_style={"placement": "bottom-right"},
             **(params.get("nests_map_report") or {}),
         )
         .call()
