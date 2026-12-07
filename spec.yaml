@@ -19,7 +19,7 @@ requirements:
     version: 0.9.2
     channel: conda-forge
   - name: ecoscope-workflows-ext-curacao
-    version: "0.0.9"
+    version: "0.0.10"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -296,15 +296,14 @@ workflow:
 
       - name: Draw Nests Map
         id: nests_map
-        task: ecoscope.platform.tasks.results.draw_map
+        task: draw_map_curacao
         partial:
           tile_layers: ${{ workflow.base_maps.return }}
           static: false
-          output_type: html
           title: null
           max_zoom: ${{ workflow.nests_map_max_zoom.return }}
           legend_style:
-            placement: bottom-right
+            placement: bottom-left
         mapvalues:
           argnames: [geo_layers, view_state]
           argvalues: ${{ workflow.nests_map_inputs.return }}
@@ -430,17 +429,16 @@ workflow:
 
       - name: Draw Nests Map (Report)
         id: nests_map_report
-        task: ecoscope.platform.tasks.results.draw_map
+        task: draw_map_curacao
         partial:
           geo_layers: ${{ workflow.nests_layer_report.return }}
           view_state: ${{ workflow.nests_view_state_report.return }}
           tile_layers: ${{ workflow.base_maps.return }}
           static: false
-          output_type: html
           title: null
           max_zoom: ${{ workflow.nests_map_max_zoom.return }}
           legend_style:
-            placement: bottom-right
+            placement: bottom-left
 
       - name: Persist Nests Map (Report)
         id: persist_nests_map_report
