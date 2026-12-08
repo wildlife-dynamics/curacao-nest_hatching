@@ -40,6 +40,9 @@ from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
 from ecoscope.platform.tasks.groupby import split_groups as split_groups
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
+from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
 from ecoscope.platform.tasks.results import (
@@ -48,7 +51,7 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_single_value_widget_single_view as create_single_value_widget_single_view,
 )
-from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
+from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.skip import never as never
 from ecoscope_workflows_ext_curacao.tasks import (
@@ -71,6 +74,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     extract_value_color_map as extract_value_color_map,
+)
+from ecoscope_workflows_ext_curacao.tasks import (
+    gather_curacao_dashboard as gather_curacao_dashboard,
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     generate_nests_due_report as generate_nests_due_report,
@@ -911,7 +917,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -937,7 +943,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -961,16 +967,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
     )
 
-    dashboard = (
-        task(gather_dashboard)
+    report_files = (
+        task(create_files_single_view)
         .validate()
-        .set_task_instance_id("dashboard")
+        .set_task_instance_id("report_files")
         .handle_errors()
         .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
                 any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("report_files") or {}))
+        .map(argnames=["view", "files"], argvalues=docx_report)
+    )
+
+    report_files_merged = (
+        task(merge_file_views)
+        .validate()
+        .set_task_instance_id("report_files_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(files=report_files, **(params.get("report_files_merged") or {}))
+        .call()
+    )
+
+    dashboard = (
+        task(gather_curacao_dashboard)
+        .validate()
+        .set_task_instance_id("dashboard")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
             ],
             unpack_depth=1,
         )
@@ -984,6 +1023,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 nests_due_table_widget_merged,
             ],
             time_range=time_range,
+            files=report_files_merged,
             **(params.get("dashboard") or {}),
         )
         .call()
