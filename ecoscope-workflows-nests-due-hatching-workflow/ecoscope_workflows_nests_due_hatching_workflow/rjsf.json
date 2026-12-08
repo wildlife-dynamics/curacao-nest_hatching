@@ -68,11 +68,7 @@
       "additionalProperties": false,
       "properties": {
         "groupers": {
-          "default": [
-            {
-              "index_name": "beach"
-            }
-          ],
+          "default": null,
           "description": "            Specify how the data should be grouped to create the views for your dashboard.\n            This field is optional; if left blank, all the data will appear in a single view.\n            ",
           "items": {
             "anyOf": [
@@ -337,27 +333,72 @@
       "type": "object",
       "title": "Fetch Nest Events"
     },
-    "nests_colormap": {
-      "additionalProperties": false,
-      "properties": {
-        "custom_colors": {
-          "default": [
-            "#e53e3e",
-            "#dd6b20",
-            "#38a169",
-            "#718096"
-          ],
-          "description": "Colors for Overdue, Due Within 2 Weeks, Active \u2014 in that order.\n",
-          "items": {
-            "type": "string"
-          },
-          "title": "Custom Colors",
-          "type": "array"
-        }
-      },
-      "required": [],
+    "Nests Colormap": {
       "type": "object",
-      "title": "Nests Colormap"
+      "description": "One color per nest status.",
+      "ecoscope:task_group": true,
+      "properties": {
+        "nests_color_overdue": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Overdue",
+              "type": "string",
+              "default": "#e53e3e"
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "nests_color_due_soon": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Due Within 2 Weeks",
+              "type": "string",
+              "default": "#dd6b20"
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "nests_color_active": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Active",
+              "type": "string",
+              "default": "#38a169"
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "nests_color_unknown": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Unknown",
+              "type": "string",
+              "default": "#718096"
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        }
+      }
     },
     "Nests Map": {
       "type": "object",
@@ -372,6 +413,50 @@
               "type": "integer",
               "default": 17,
               "description": "Maximum zoom level for the nests map."
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "nests_map_legend_placement": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Legend Placement",
+              "type": "string",
+              "description": "Map corner for the legend.",
+              "default": "bottom-left",
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ]
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "nests_map_scale_bar_placement": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Scale Bar Placement",
+              "type": "string",
+              "description": "Map corner for the scale bar.",
+              "default": "bottom-right",
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ]
             }
           },
           "required": [
@@ -431,77 +516,13 @@
                 "type": "string"
               },
               "title": "Tooltip Columns",
-              "type": "array"
+              "type": "array",
+              "ecoscope:advanced": true
             }
           },
           "required": [],
           "type": "object",
           "title": ""
-        }
-      }
-    },
-    "Word Report": {
-      "type": "object",
-      "description": "",
-      "ecoscope:task_group": true,
-      "properties": {
-        "nests_layer_report": {
-          "additionalProperties": false,
-          "properties": {
-            "scatter_radius": {
-              "default": 5,
-              "description": "Point radius in pixels. Only applies when icons are disabled.",
-              "ecoscope:advanced": true,
-              "maximum": 50,
-              "minimum": 1,
-              "title": "Scatter Radius",
-              "type": "integer"
-            },
-            "scatter_opacity": {
-              "default": 1.0,
-              "description": "Point opacity (0\u20131). Only applies when icons are disabled.",
-              "ecoscope:advanced": true,
-              "maximum": 1.0,
-              "minimum": 0.0,
-              "title": "Scatter Opacity",
-              "type": "number"
-            },
-            "stroked": {
-              "default": false,
-              "description": "Draw an outline around each point. Helps distinguish overlapping/adjacent points. Only applies when icons are disabled.",
-              "ecoscope:advanced": true,
-              "title": "Stroked",
-              "type": "boolean"
-            },
-            "scatter_line_color": {
-              "default": "#ffffff",
-              "description": "Outline color (hex). Only applies when icons are disabled and stroked=True.",
-              "ecoscope:advanced": true,
-              "title": "Scatter Line Color",
-              "type": "string"
-            },
-            "scatter_line_width": {
-              "default": 1.0,
-              "description": "Outline width in pixels. Only applies when icons are disabled and stroked=True.",
-              "ecoscope:advanced": true,
-              "maximum": 10.0,
-              "minimum": 0.0,
-              "title": "Scatter Line Width",
-              "type": "number"
-            },
-            "tooltip_columns": {
-              "default": [],
-              "description": "Columns to show when hovering over a point. Leave empty to show all properties.",
-              "items": {
-                "type": "string"
-              },
-              "title": "Tooltip Columns",
-              "type": "array"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Nests Layer (Report)"
         }
       }
     }
@@ -646,24 +667,42 @@
         "timezone"
       ]
     },
+    "Nests Colormap": {
+      "ui:order": [
+        "nests_color_overdue",
+        "nests_color_due_soon",
+        "nests_color_active",
+        "nests_color_unknown"
+      ],
+      "nests_color_overdue": {
+        "var": {
+          "ui:widget": "color"
+        }
+      },
+      "nests_color_due_soon": {
+        "var": {
+          "ui:widget": "color"
+        }
+      },
+      "nests_color_active": {
+        "var": {
+          "ui:widget": "color"
+        }
+      },
+      "nests_color_unknown": {
+        "var": {
+          "ui:widget": "color"
+        }
+      }
+    },
     "Nests Map": {
       "ui:order": [
         "nests_map_max_zoom",
+        "nests_map_legend_placement",
+        "nests_map_scale_bar_placement",
         "nests_layer"
       ],
       "nests_layer": {
-        "ui:order": [
-          "scatter_radius",
-          "scatter_opacity",
-          "stroked",
-          "scatter_line_color",
-          "scatter_line_width",
-          "tooltip_columns"
-        ]
-      }
-    },
-    "Word Report": {
-      "nests_layer_report": {
         "ui:order": [
           "scatter_radius",
           "scatter_opacity",
@@ -679,12 +718,11 @@
       "er_client",
       "time_range",
       "groupers",
-      "base_maps",
-      "report_template_path",
       "all_events",
-      "nests_colormap",
+      "base_maps",
+      "Nests Colormap",
       "Nests Map",
-      "Word Report"
+      "report_template_path"
     ]
   },
   "additionalProperties": false

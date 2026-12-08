@@ -19,7 +19,7 @@ requirements:
     version: 0.9.2
     channel: conda-forge
   - name: ecoscope-workflows-ext-curacao
-    version: "0.0.9"
+    version: "0.0.14"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -29,24 +29,39 @@ rjsf-overrides:
       The end time for fetching nests.
 
     # ── Status Colors ─────────────────────────────────────────────────────────────
-    nests_colormap.properties.custom_colors.default:
-      - "#e53e3e"
-      - "#dd6b20"
-      - "#38a169"
-      - "#718096"
-    nests_colormap.properties.custom_colors.description: >
-      Colors for Overdue, Due Within 2 Weeks, Active — in that order.
+    # Four fixed, named colour pickers: one per nest status.
+    Nests Colormap.properties.nests_color_overdue.title: ""
+    Nests Colormap.properties.nests_color_overdue.properties.var.title: Overdue
+    Nests Colormap.properties.nests_color_overdue.properties.var.default: "#e53e3e"
+    Nests Colormap.properties.nests_color_due_soon.title: ""
+    Nests Colormap.properties.nests_color_due_soon.properties.var.title: Due Within 2 Weeks
+    Nests Colormap.properties.nests_color_due_soon.properties.var.default: "#dd6b20"
+    Nests Colormap.properties.nests_color_active.title: ""
+    Nests Colormap.properties.nests_color_active.properties.var.title: Active
+    Nests Colormap.properties.nests_color_active.properties.var.default: "#38a169"
+    Nests Colormap.properties.nests_color_unknown.title: ""
+    Nests Colormap.properties.nests_color_unknown.properties.var.title: Unknown
+    Nests Colormap.properties.nests_color_unknown.properties.var.default: "#718096"
 
     # ── Grouping ──────────────────────────────────────────────────────────────────
     groupers.properties.groupers.items.anyOf:
       - "$ref": "#/$defs/ValueGrouper"
-    groupers.properties.groupers.default:
-      - index_name: beach
 
     # ── Map Zoom ──────────────────────────────────────────────────────────────────
     Nests Map.properties.nests_map_max_zoom.properties.var.title: Max Zoom
     Nests Map.properties.nests_map_max_zoom.properties.var.default: 17
     Nests Map.properties.nests_map_max_zoom.properties.var.description: "Maximum zoom level for the nests map."
+    Nests Map.properties.nests_map_legend_placement.title: ""
+    Nests Map.properties.nests_map_legend_placement.properties.var.title: Legend Placement
+    Nests Map.properties.nests_map_legend_placement.properties.var.description: "Map corner for the legend."
+    Nests Map.properties.nests_map_legend_placement.properties.var.default: bottom-left
+    Nests Map.properties.nests_map_legend_placement.properties.var.enum: [top-left, top-right, bottom-left, bottom-right]
+    Nests Map.properties.nests_map_scale_bar_placement.title: ""
+    Nests Map.properties.nests_map_scale_bar_placement.properties.var.title: Scale Bar Placement
+    Nests Map.properties.nests_map_scale_bar_placement.properties.var.description: "Map corner for the scale bar."
+    Nests Map.properties.nests_map_scale_bar_placement.properties.var.default: bottom-right
+    Nests Map.properties.nests_map_scale_bar_placement.properties.var.enum: [top-left, top-right, bottom-left, bottom-right]
+    Nests Map.properties.nests_layer.properties.tooltip_columns.ecoscope:advanced: true
 
     # ── Word Report ───────────────────────────────────────────────────────────────
     report_template_path.properties.var.title: Report Template Path
@@ -56,6 +71,26 @@ rjsf-overrides:
     report_template_path.properties.var.default: "https://raw.githubusercontent.com/wildlife-dynamics/curacao-nest_hatching/main/resources/templates/nests_due_hatching_template.docx"
     report_template_path.properties.var.ecoscope:advanced: true
 
+  uiSchema:
+    # Form order: fetch settings right after the grouper; the report template last.
+    ui:order:
+      - workflow_details
+      - er_client
+      - time_range
+      - groupers
+      - all_events
+      - base_maps
+      - Nests Colormap
+      - Nests Map
+      - report_template_path
+    Nests Colormap.nests_color_overdue.var:
+      ui:widget: color
+    Nests Colormap.nests_color_due_soon.var:
+      ui:widget: color
+    Nests Colormap.nests_color_active.var:
+      ui:widget: color
+    Nests Colormap.nests_color_unknown.var:
+      ui:widget: color
   $defs:
     ValueGrouper.properties.index_name.oneOf:
       - const: beach
@@ -143,13 +178,39 @@ workflow:
   # shares the same status→color assignment — apply_color_map assigns colors by
   # first-appearance order of the values it's given, so running it per-group
   # instead would risk different colors for the same status in different groups.
-  - name: Nests Colormap
+  - title: Nests Colormap
+    type: task-group
+    description: One color per nest status.
+    tasks:
+
+      - id: nests_color_overdue
+        task: set_string_var
+
+      - id: nests_color_due_soon
+        task: set_string_var
+
+      - id: nests_color_active
+        task: set_string_var
+
+      - id: nests_color_unknown
+        task: set_string_var
+
+  - name: Apply Nests Colormap
     id: nests_colormap
-    task: apply_qualitative_color_map
+    task: apply_fixed_color_map
     partial:
+      colors:
+        - ${{ workflow.nests_color_overdue.return }}
+        - ${{ workflow.nests_color_due_soon.return }}
+        - ${{ workflow.nests_color_active.return }}
+        - ${{ workflow.nests_color_unknown.return }}
       df: ${{ workflow.nests_df.return }}
       input_column_name: status
-      colormap: Set1
+      categories:
+        - Overdue
+        - Due Within 2 Weeks
+        - Active
+        - Unknown
 
   # Extracted once, from the full colored (ungrouped) dataframe, so the table
   # reuses whatever colors the map ended up with (custom or default palette)
@@ -190,6 +251,9 @@ workflow:
       - name: Overdue Nests Count
         id: overdue_count
         task: dataframe_count
+        skipif:
+          conditions:
+            - any_dependency_skipped  # count an empty group as 0, so every group keeps all its report inputs
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.overdue_nests.return }}
@@ -230,6 +294,9 @@ workflow:
       - name: Nests Due Within 2 Weeks Count
         id: due7_count
         task: dataframe_count
+        skipif:
+          conditions:
+            - any_dependency_skipped  # count an empty group as 0, so every group keeps all its report inputs
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.due7_nests.return }}
@@ -266,6 +333,12 @@ workflow:
       - id: nests_map_max_zoom
         task: set_int_var
 
+      - id: nests_map_legend_placement
+        task: set_string_var
+
+      - id: nests_map_scale_bar_placement
+        task: set_string_var
+
       - id: nests_layer
         task: create_nesting_layer
         partial:
@@ -296,15 +369,14 @@ workflow:
 
       - name: Draw Nests Map
         id: nests_map
-        task: ecoscope.platform.tasks.results.draw_map
+        task: draw_map_curacao
         partial:
           tile_layers: ${{ workflow.base_maps.return }}
           static: false
-          output_type: html
           title: null
           max_zoom: ${{ workflow.nests_map_max_zoom.return }}
-          legend_style:
-            placement: bottom-right
+          legend_placement: ${{ workflow.nests_map_legend_placement.return }}
+          scale_bar_placement: ${{ workflow.nests_map_scale_bar_placement.return }}
         mapvalues:
           argnames: [geo_layers, view_state]
           argvalues: ${{ workflow.nests_map_inputs.return }}
@@ -402,104 +474,31 @@ workflow:
           widgets: ${{ workflow.nests_due_table_widget.return }}
 
   # ── Word Report ───────────────────────────────────────────────────────────────
-  # Unlike the dashboard (split per-beach via grouped_nests), the report is one
-  # combined document covering all beaches, so its map/table/counts are built
-  # once directly on the ungrouped nests_colormap dataframe.
+  # One report per dashboard group (one per beach with the Beach grouper, a single
+  # report with none), built from the dashboard's own per-group map, table and counts.
 
   - title: Word Report
     type: task-group
     description: ""
     tasks:
 
-      - name: Nests Layer (Report)
-        id: nests_layer_report
-        task: create_nesting_layer
-        partial:
-          client: ${{ workflow.er_client.return }}
-          df: ${{ workflow.nests_colormap.return }}
-          use_icons: false
-          icon_size: 32
-          legend_label_column: status
+      - name: Total Nests Count
+        id: total_count
+        task: dataframe_count
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.grouped_nests.return }}
 
-      - name: Nests View State (Report)
-        id: nests_view_state_report
-        task: ecoscope_workflows_ext_curacao.tasks.compute_fitted_view_state
-        partial:
-          geo_layers: ${{ workflow.nests_layer_report.return }}
-          max_zoom: ${{ workflow.nests_map_max_zoom.return }}
-
-      - name: Draw Nests Map (Report)
-        id: nests_map_report
-        task: ecoscope.platform.tasks.results.draw_map
-        partial:
-          geo_layers: ${{ workflow.nests_layer_report.return }}
-          view_state: ${{ workflow.nests_view_state_report.return }}
-          tile_layers: ${{ workflow.base_maps.return }}
-          static: false
-          output_type: html
-          title: null
-          max_zoom: ${{ workflow.nests_map_max_zoom.return }}
-          legend_style:
-            placement: bottom-right
-
-      - name: Persist Nests Map (Report)
-        id: persist_nests_map_report
-        task: persist_text
-        partial:
-          text: ${{ workflow.nests_map_report.return }}
-          root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-          filename_suffix: nests_map_report
-
-      - name: Convert Nests Map to PNG
+      - name: Convert Nests Maps to PNG
         id: nests_map_png
         task: html_to_png
         partial:
-          html_path: ${{ workflow.persist_nests_map_report.return }}
           output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
           config:
             full_page: false
-
-      - name: Nests Due Table (Report)
-        id: nests_due_table_report
-        task: create_nests_due_table
-        partial:
-          df: ${{ workflow.nests_colormap.return }}
-
-      - name: Total Nests Count
-        id: total_nests_count
-        task: dataframe_count
-        partial:
-          df: ${{ workflow.nests_colormap.return }}
-
-      - name: Filter Overdue Nests (Report)
-        id: overdue_nests_report
-        task: filter_row_values
-        partial:
-          df: ${{ workflow.nests_colormap.return }}
-          column: status
-          values:
-            - Overdue
-
-      - name: Overdue Nests Count (Report)
-        id: overdue_count_report
-        task: dataframe_count
-        partial:
-          df: ${{ workflow.overdue_nests_report.return }}
-
-      - name: Filter Nests Due Within 2 Weeks (Report)
-        id: due7_nests_report
-        task: filter_row_values
-        partial:
-          df: ${{ workflow.nests_colormap.return }}
-          column: status
-          values:
-            - Due Within 2 Weeks
-
-      - name: Nests Due Within 2 Weeks Count (Report)
-        id: due7_count_report
-        task: dataframe_count
-        partial:
-          df: ${{ workflow.due7_nests_report.return }}
+        mapvalues:
+          argnames: html_path
+          argvalues: ${{ workflow.persist_nests_map.return }}
 
       - name: Normalize Output Dir
         id: norm_output_dir
@@ -507,7 +506,22 @@ workflow:
         partial:
           path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
 
-      - name: Generate DOCX Report
+      - name: Combine Report Inputs
+        id: report_inputs
+        task: groupbykey
+        skipif:
+          conditions:
+            - never
+        partial:
+          iterables:
+            - ${{ workflow.nests_map_png.return }}
+            - ${{ workflow.nests_due_table_df.return }}
+            - ${{ workflow.total_count.return }}
+            - ${{ workflow.overdue_count.return }}
+            - ${{ workflow.due7_count.return }}
+            - ${{ workflow.grouped_nests.return }}
+
+      - name: Generate DOCX Reports
         id: docx_report
         task: generate_nests_due_report
         skipif:
@@ -515,13 +529,18 @@ workflow:
             - never
         partial:
           time_range: ${{ workflow.time_range.return }}
-          nests_map_png: ${{ workflow.nests_map_png.return }}
-          nests_due_table: ${{ workflow.nests_due_table_report.return }}
-          total_nests_count: ${{ workflow.total_nests_count.return }}
-          overdue_count: ${{ workflow.overdue_count_report.return }}
-          due_within_2_weeks_count: ${{ workflow.due7_count_report.return }}
           template_path: ${{ workflow.report_template_path.return }}
           output_dir: ${{ workflow.norm_output_dir.return }}
+          groupers: ${{ workflow.groupers.return }}
+        mapvalues:
+          argnames:
+            - nests_map_png
+            - nests_due_table
+            - total_nests_count
+            - overdue_count
+            - due_within_2_weeks_count
+            - group_df
+          argvalues: ${{ workflow.report_inputs.return }}
 
   # ── Dashboard ─────────────────────────────────────────────────────────────────
 
