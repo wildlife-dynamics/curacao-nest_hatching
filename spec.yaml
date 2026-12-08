@@ -10,7 +10,7 @@ id: nests_due_hatching
 
 requirements:
   - name: ecoscope-platform
-    version: ">=2.17.0,<3.0.0"
+    version: ">=2.25.1,<3.0.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
   - name: ecoscope-workflows-ext-custom
     version: "0.1.5"
@@ -542,6 +542,19 @@ workflow:
             - group_df
           argvalues: ${{ workflow.report_inputs.return }}
 
+      - name: Attach Each Report to Its View
+        id: report_files
+        task: create_files_single_view
+        map:
+          argnames: [view, files]
+          argvalues: ${{ workflow.docx_report.return }}
+
+      - name: Merge Report Files
+        id: report_files_merged
+        task: merge_file_views
+        partial:
+          files: ${{ workflow.report_files.return }}
+
   # ── Dashboard ─────────────────────────────────────────────────────────────────
 
   - name: Create Dashboard
@@ -556,3 +569,4 @@ workflow:
         - ${{ workflow.nests_map_widget_merged.return }}
         - ${{ workflow.nests_due_table_widget_merged.return }}
       time_range: ${{ workflow.time_range.return }}
+      files: ${{ workflow.report_files_merged.return }}

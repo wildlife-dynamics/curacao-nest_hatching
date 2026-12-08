@@ -14,6 +14,9 @@ from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import process_events_details as process_events_details
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
 from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
+from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
 from ecoscope.platform.tasks.results import (
@@ -23,6 +26,7 @@ from ecoscope.platform.tasks.results import (
     create_single_value_widget_single_view as create_single_value_widget_single_view,
 )
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
+from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
 from ecoscope.platform.tasks.skip import (
@@ -942,6 +946,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
     )
 
+    report_files = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("report_files")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("report_files") or {}))
+        .map(argnames=["view", "files"], argvalues=docx_report)
+    )
+
+    report_files_merged = (
+        task(merge_file_views)
+        .validate()
+        .set_task_instance_id("report_files_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(files=report_files, **(params.get("report_files_merged") or {}))
+        .call()
+    )
+
     dashboard = (
         task(gather_dashboard)
         .validate()
@@ -965,6 +1003,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 nests_due_table_widget_merged,
             ],
             time_range=time_range,
+            files=report_files_merged,
             **(params.get("dashboard") or {}),
         )
         .call()
