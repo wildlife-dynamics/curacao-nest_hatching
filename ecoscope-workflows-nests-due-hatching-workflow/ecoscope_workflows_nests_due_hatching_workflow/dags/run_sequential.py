@@ -31,7 +31,7 @@ from ecoscope.platform.tasks.skip import (
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
 from ecoscope.platform.tasks.skip import never as never
 from ecoscope_workflows_ext_curacao.tasks import (
-    apply_qualitative_color_map as apply_qualitative_color_map,
+    apply_fixed_color_map as apply_fixed_color_map,
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     compute_fitted_view_state as compute_fitted_view_state_1,
@@ -251,8 +251,76 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    nests_color_overdue = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_color_overdue")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_color_overdue") or {}))
+        .call()
+    )
+
+    nests_color_due_soon = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_color_due_soon")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_color_due_soon") or {}))
+        .call()
+    )
+
+    nests_color_active = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_color_active")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_color_active") or {}))
+        .call()
+    )
+
+    nests_color_unknown = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_color_unknown")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_color_unknown") or {}))
+        .call()
+    )
+
     nests_colormap = (
-        task(apply_qualitative_color_map)
+        task(apply_fixed_color_map)
         .validate()
         .set_task_instance_id("nests_colormap")
         .handle_errors()
@@ -265,9 +333,15 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
+            colors=[
+                nests_color_overdue,
+                nests_color_due_soon,
+                nests_color_active,
+                nests_color_unknown,
+            ],
             df=nests_df,
             input_column_name="status",
-            colormap="Set1",
+            categories=["Overdue", "Due Within 2 Weeks", "Active", "Unknown"],
             **(params.get("nests_colormap") or {}),
         )
         .call()
@@ -341,7 +415,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
                 any_dependency_skipped,
             ],
             unpack_depth=1,
@@ -415,7 +488,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
                 any_dependency_skipped,
             ],
             unpack_depth=1,
@@ -474,6 +546,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(**(params.get("nests_map_max_zoom") or {}))
+        .call()
+    )
+
+    nests_map_legend_placement = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_map_legend_placement")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_map_legend_placement") or {}))
+        .call()
+    )
+
+    nests_map_scale_bar_placement = (
+        task(set_string_var)
+        .validate()
+        .set_task_instance_id("nests_map_scale_bar_placement")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("nests_map_scale_bar_placement") or {}))
         .call()
     )
 
@@ -555,6 +661,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             static=False,
             title=None,
             max_zoom=nests_map_max_zoom,
+            legend_placement=nests_map_legend_placement,
+            scale_bar_placement=nests_map_scale_bar_placement,
             **(params.get("nests_map") or {}),
         )
         .mapvalues(argnames=["geo_layers", "view_state"], argvalues=nests_map_inputs)
@@ -718,10 +826,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    nests_layer_report = (
-        task(create_nesting_layer)
+    total_count = (
+        task(dataframe_count)
         .validate()
-        .set_task_instance_id("nests_layer_report")
+        .set_task_instance_id("total_count")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -731,83 +839,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            client=er_client,
-            df=nests_colormap,
-            use_icons=False,
-            icon_size=32,
-            legend_label_column="status",
-            **(params.get("nests_layer_report") or {}),
-        )
-        .call()
-    )
-
-    nests_view_state_report = (
-        task(compute_fitted_view_state_1)
-        .validate()
-        .set_task_instance_id("nests_view_state_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            geo_layers=nests_layer_report,
-            max_zoom=nests_map_max_zoom,
-            **(params.get("nests_view_state_report") or {}),
-        )
-        .call()
-    )
-
-    nests_map_report = (
-        task(draw_map_curacao)
-        .validate()
-        .set_task_instance_id("nests_map_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            geo_layers=nests_layer_report,
-            view_state=nests_view_state_report,
-            tile_layers=base_maps,
-            static=False,
-            title=None,
-            max_zoom=nests_map_max_zoom,
-            **(params.get("nests_map_report") or {}),
-        )
-        .call()
-    )
-
-    persist_nests_map_report = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_nests_map_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            text=nests_map_report,
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename_suffix="nests_map_report",
-            **(params.get("persist_nests_map_report") or {}),
-        )
-        .call()
+        .partial(**(params.get("total_count") or {}))
+        .mapvalues(argnames=["df"], argvalues=grouped_nests)
     )
 
     nests_map_png = (
@@ -824,124 +857,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            html_path=persist_nests_map_report,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             config={"full_page": False},
             **(params.get("nests_map_png") or {}),
         )
-        .call()
-    )
-
-    nests_due_table_report = (
-        task(create_nests_due_table)
-        .validate()
-        .set_task_instance_id("nests_due_table_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=nests_colormap, **(params.get("nests_due_table_report") or {}))
-        .call()
-    )
-
-    total_nests_count = (
-        task(dataframe_count)
-        .validate()
-        .set_task_instance_id("total_nests_count")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=nests_colormap, **(params.get("total_nests_count") or {}))
-        .call()
-    )
-
-    overdue_nests_report = (
-        task(filter_row_values)
-        .validate()
-        .set_task_instance_id("overdue_nests_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=nests_colormap,
-            column="status",
-            values=["Overdue"],
-            **(params.get("overdue_nests_report") or {}),
-        )
-        .call()
-    )
-
-    overdue_count_report = (
-        task(dataframe_count)
-        .validate()
-        .set_task_instance_id("overdue_count_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=overdue_nests_report, **(params.get("overdue_count_report") or {}))
-        .call()
-    )
-
-    due7_nests_report = (
-        task(filter_row_values)
-        .validate()
-        .set_task_instance_id("due7_nests_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=nests_colormap,
-            column="status",
-            values=["Due Within 2 Weeks"],
-            **(params.get("due7_nests_report") or {}),
-        )
-        .call()
-    )
-
-    due7_count_report = (
-        task(dataframe_count)
-        .validate()
-        .set_task_instance_id("due7_count_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=due7_nests_report, **(params.get("due7_count_report") or {}))
-        .call()
+        .mapvalues(argnames=["html_path"], argvalues=persist_nests_map)
     )
 
     norm_output_dir = (
@@ -964,6 +884,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    report_inputs = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("report_inputs")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[
+                nests_map_png,
+                nests_due_table_df,
+                total_count,
+                overdue_count,
+                due7_count,
+                grouped_nests,
+            ],
+            **(params.get("report_inputs") or {}),
+        )
+        .call()
+    )
+
     docx_report = (
         task(generate_nests_due_report)
         .validate()
@@ -978,16 +924,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             time_range=time_range,
-            nests_map_png=nests_map_png,
-            nests_due_table=nests_due_table_report,
-            total_nests_count=total_nests_count,
-            overdue_count=overdue_count_report,
-            due_within_2_weeks_count=due7_count_report,
             template_path=report_template_path,
             output_dir=norm_output_dir,
+            groupers=groupers,
             **(params.get("docx_report") or {}),
         )
-        .call()
+        .mapvalues(
+            argnames=[
+                "nests_map_png",
+                "nests_due_table",
+                "total_nests_count",
+                "overdue_count",
+                "due_within_2_weeks_count",
+                "group_df",
+            ],
+            argvalues=report_inputs,
+        )
     )
 
     dashboard = (

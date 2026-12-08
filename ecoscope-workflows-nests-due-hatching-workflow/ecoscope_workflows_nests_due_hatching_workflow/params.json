@@ -336,22 +336,61 @@
       "type": "object",
       "title": "Fetch Nest Events"
     },
-    "nests_colormap": {
+    "nests_color_overdue": {
       "additionalProperties": false,
       "properties": {
-        "custom_colors": {
-          "default": [],
-          "description": "Leave empty to use the palette above. When provided, these colors are applied instead.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Custom Colors",
-          "type": "array"
+        "var": {
+          "title": "",
+          "type": "string"
         }
       },
-      "required": [],
+      "required": [
+        "var"
+      ],
       "type": "object",
-      "title": "Nests Colormap"
+      "title": ""
+    },
+    "nests_color_due_soon": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "nests_color_active": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "nests_color_unknown": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
     },
     "nests_map_max_zoom": {
       "additionalProperties": false,
@@ -359,6 +398,34 @@
         "var": {
           "title": "",
           "type": "integer"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "nests_map_legend_placement": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "type": "object",
+      "title": ""
+    },
+    "nests_map_scale_bar_placement": {
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "title": "",
+          "type": "string"
         }
       },
       "required": [
@@ -424,132 +491,6 @@
       "required": [],
       "type": "object",
       "title": ""
-    },
-    "nests_map": {
-      "additionalProperties": false,
-      "properties": {
-        "legend_placement": {
-          "default": "bottom-left",
-          "description": "Map corner for the legend.",
-          "ecoscope:advanced": true,
-          "enum": [
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
-          ],
-          "title": "Legend Placement",
-          "type": "string"
-        },
-        "scale_bar_placement": {
-          "default": "bottom-right",
-          "description": "Map corner for the scale bar.",
-          "ecoscope:advanced": true,
-          "enum": [
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
-          ],
-          "title": "Scale Bar Placement",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": "Draw Nests Map"
-    },
-    "nests_layer_report": {
-      "additionalProperties": false,
-      "properties": {
-        "scatter_radius": {
-          "default": 5,
-          "description": "Point radius in pixels. Only applies when icons are disabled.",
-          "ecoscope:advanced": true,
-          "maximum": 50,
-          "minimum": 1,
-          "title": "Scatter Radius",
-          "type": "integer"
-        },
-        "scatter_opacity": {
-          "default": 1.0,
-          "description": "Point opacity (0\u20131). Only applies when icons are disabled.",
-          "ecoscope:advanced": true,
-          "maximum": 1.0,
-          "minimum": 0.0,
-          "title": "Scatter Opacity",
-          "type": "number"
-        },
-        "stroked": {
-          "default": false,
-          "description": "Draw an outline around each point. Helps distinguish overlapping/adjacent points. Only applies when icons are disabled.",
-          "ecoscope:advanced": true,
-          "title": "Stroked",
-          "type": "boolean"
-        },
-        "scatter_line_color": {
-          "default": "#ffffff",
-          "description": "Outline color (hex). Only applies when icons are disabled and stroked=True.",
-          "ecoscope:advanced": true,
-          "title": "Scatter Line Color",
-          "type": "string"
-        },
-        "scatter_line_width": {
-          "default": 1.0,
-          "description": "Outline width in pixels. Only applies when icons are disabled and stroked=True.",
-          "ecoscope:advanced": true,
-          "maximum": 10.0,
-          "minimum": 0.0,
-          "title": "Scatter Line Width",
-          "type": "number"
-        },
-        "tooltip_columns": {
-          "default": [],
-          "description": "Columns to show when hovering over a point. Leave empty to show all properties.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Tooltip Columns",
-          "type": "array"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Nests Layer (Report)"
-    },
-    "nests_map_report": {
-      "additionalProperties": false,
-      "properties": {
-        "legend_placement": {
-          "default": "bottom-left",
-          "description": "Map corner for the legend.",
-          "ecoscope:advanced": true,
-          "enum": [
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
-          ],
-          "title": "Legend Placement",
-          "type": "string"
-        },
-        "scale_bar_placement": {
-          "default": "bottom-right",
-          "description": "Map corner for the scale bar.",
-          "ecoscope:advanced": true,
-          "enum": [
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
-          ],
-          "title": "Scale Bar Placement",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": "Draw Nests Map (Report)"
     }
   },
   "$defs": {
@@ -692,28 +633,6 @@
         "tooltip_columns"
       ]
     },
-    "nests_map": {
-      "ui:order": [
-        "legend_placement",
-        "scale_bar_placement"
-      ]
-    },
-    "nests_layer_report": {
-      "ui:order": [
-        "scatter_radius",
-        "scatter_opacity",
-        "stroked",
-        "scatter_line_color",
-        "scatter_line_width",
-        "tooltip_columns"
-      ]
-    },
-    "nests_map_report": {
-      "ui:order": [
-        "legend_placement",
-        "scale_bar_placement"
-      ]
-    },
     "ui:order": [
       "workflow_details",
       "er_client",
@@ -722,12 +641,14 @@
       "base_maps",
       "report_template_path",
       "all_events",
-      "nests_colormap",
+      "nests_color_overdue",
+      "nests_color_due_soon",
+      "nests_color_active",
+      "nests_color_unknown",
       "nests_map_max_zoom",
-      "nests_layer",
-      "nests_map",
-      "nests_layer_report",
-      "nests_map_report"
+      "nests_map_legend_placement",
+      "nests_map_scale_bar_placement",
+      "nests_layer"
     ]
   },
   "additionalProperties": false
