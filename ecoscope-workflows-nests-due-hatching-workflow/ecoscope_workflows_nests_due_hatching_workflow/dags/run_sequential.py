@@ -25,7 +25,6 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_single_value_widget_single_view as create_single_value_widget_single_view,
 )
-from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
@@ -54,6 +53,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     extract_value_color_map as extract_value_color_map,
+)
+from ecoscope_workflows_ext_curacao.tasks import (
+    gather_curacao_dashboard as gather_curacao_dashboard,
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     generate_nests_due_report as generate_nests_due_report,
@@ -896,7 +898,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -922,7 +924,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -981,15 +983,14 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     dashboard = (
-        task(gather_dashboard)
+        task(gather_curacao_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
         .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
+                never,
             ],
             unpack_depth=1,
         )
