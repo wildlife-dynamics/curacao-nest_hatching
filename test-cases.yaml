@@ -1,0 +1,31 @@
+base:
+  name: Base Test Case
+  description: Nests due hatching with synthetic mock-IO nest events (mock-io/).
+  params:
+    workflow_details:
+      name: Nest Hatching
+      description: Daily operations — nests approaching or past expected hatching
+        date
+    er_client:
+      data_source:
+        name: mep_dev
+    time_range:
+      since: '2026-06-01T00:00:00Z'
+      until: '2026-12-31T23:59:59Z'
+    groupers:
+      groupers:
+      - index_name: beach
+    nests_color_overdue:
+      var: '#e53e3e'
+    nests_color_due_soon:
+      var: '#dd6b20'
+    nests_color_active:
+      var: '#38a169'
+    nests_color_unknown:
+      var: '#718096'
+    nests_map_max_zoom:
+      var: 17
+    nests_map_legend_placement:
+      var: bottom-left
+    nests_map_scale_bar_placement:
+      var: bottom-right

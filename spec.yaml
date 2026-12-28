@@ -7,6 +7,51 @@
 # it carries no hatching schedule information.
 
 id: nests_due_hatching
+metadata:
+  name: Nests Due Hatching
+  description: >-
+    Daily operations workflow for Curaçao's sea turtle monitoring programme. Pulls
+    suspected nest events from EarthRanger, works out each nest's status from the date it
+    was laid (Overdue, Due Within 2 Weeks, Active, Unknown), and shows them by beach on a
+    dashboard and in a Word report, so field teams know which nests to monitor and when to
+    excavate.
+  maintainers:
+    - name: Zakariya Husayn
+      email: zakariya@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: Nests Due Hatching Dashboard
+      type: dashboard
+      description: >-
+        Overdue and due-within-2-weeks counts, a map of nests coloured by status, and a
+        nest summary table, with a tab per beach.
+      indicators:
+        - name: Sea turtle nests
+    - name: Nests Map
+      type: map
+      description: Every nest at its recorded location, coloured by status.
+      indicators:
+        - name: Sea turtle nests
+    - name: Nest Summary
+      type: plot
+      description: >-
+        One row per nest: location, beach, coordinates, species, relocation, date laid,
+        expected hatching date, status and triangulation.
+      indicators:
+        - name: Sea turtle nests
+    - name: Nests Due Hatching Report
+      type: file
+      description: >-
+        A Word report per beach with the map, counts and nest table, also offered as a
+        dashboard download.
+      indicators:
+        - name: Sea turtle nests
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/curacao-nest_hatching
+  documentation: https://github.com/wildlife-dynamics/curacao-nest_hatching#readme
+  readme: README.md
+  keywords: [sea-turtles, nesting, hatching, curacao]
+  thumbnail: resources/thumbnail.png
 
 requirements:
   - name: ecoscope-platform
@@ -19,7 +64,7 @@ requirements:
     version: 0.9.2
     channel: conda-forge
   - name: ecoscope-workflows-ext-curacao
-    version: "0.0.16"
+    version: "0.0.17"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -63,16 +108,8 @@ rjsf-overrides:
     Nests Map.properties.nests_map_scale_bar_placement.properties.var.enum: [top-left, top-right, bottom-left, bottom-right]
     Nests Map.properties.nests_layer.properties.tooltip_columns.ecoscope:advanced: true
 
-    # ── Word Report ───────────────────────────────────────────────────────────────
-    report_template_path.properties.var.title: Report Template Path
-    report_template_path.properties.var.description: >
-      Path or URL to the .docx Jinja2 template used for the nests-due-for-hatching
-      Word report.
-    report_template_path.properties.var.default: "https://raw.githubusercontent.com/wildlife-dynamics/curacao-nest_hatching/main/resources/templates/nests_due_hatching_template.docx"
-    report_template_path.properties.var.ecoscope:advanced: true
-
   uiSchema:
-    # Form order: fetch settings right after the grouper; the report template last.
+    # Form order: fetch settings right after the grouper.
     ui:order:
       - workflow_details
       - er_client
@@ -82,7 +119,6 @@ rjsf-overrides:
       - base_maps
       - Nests Colormap
       - Nests Map
-      - report_template_path
     Nests Colormap.nests_color_overdue.var:
       ui:widget: color
     Nests Colormap.nests_color_due_soon.var:
@@ -130,9 +166,11 @@ workflow:
     id: base_maps
     task: set_base_maps
 
-  - name: Report Template Path
+  - name: Report Template
     id: report_template_path
-    task: set_string_var
+    task: load_curacao_report_template
+    partial:
+      template: nests_due_hatching
 
   # ── Fetch & Process ───────────────────────────────────────────────────────────
 
