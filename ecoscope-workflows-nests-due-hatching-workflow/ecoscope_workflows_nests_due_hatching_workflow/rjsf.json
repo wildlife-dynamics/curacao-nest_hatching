@@ -279,23 +279,6 @@
       "required": [],
       "title": "Base Maps"
     },
-    "report_template_path": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "Report Template Path",
-          "type": "string",
-          "description": "Path or URL to the .docx Jinja2 template used for the nests-due-for-hatching Word report.\n",
-          "default": "https://raw.githubusercontent.com/wildlife-dynamics/curacao-nest_hatching/main/resources/templates/nests_due_hatching_template.docx",
-          "ecoscope:advanced": true
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": "Report Template Path"
-    },
     "all_events": {
       "additionalProperties": false,
       "properties": {
@@ -721,8 +704,7 @@
       "all_events",
       "base_maps",
       "Nests Colormap",
-      "Nests Map",
-      "report_template_path"
+      "Nests Map"
     ]
   },
   "additionalProperties": false

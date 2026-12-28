@@ -10,7 +10,6 @@ import os
 import warnings  # 🧪
 from typing import Any
 
-from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
 from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
@@ -20,6 +19,9 @@ from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
+from ecoscope_workflows_ext_curacao.tasks import (
+    load_curacao_report_template as load_curacao_report_template,
+)
 from wt_contracts import validate as _validate
 from wt_task import task
 from wt_task.testing import create_func_magicmock  # 🧪
@@ -36,6 +38,7 @@ process_events_details = create_func_magicmock(  # 🧪
     func_name="process_events_details",  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.analysis import dataframe_count as dataframe_count
+from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
 from ecoscope.platform.tasks.groupby import split_groups as split_groups
 from ecoscope.platform.tasks.io import persist_text as persist_text
@@ -186,7 +189,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     report_template_path = (
-        task(set_string_var)
+        task(load_curacao_report_template)
         .validate()
         .set_task_instance_id("report_template_path")
         .handle_errors()
@@ -198,7 +201,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("report_template_path") or {}))
+        .partial(
+            template="nests_due_hatching", **(params.get("report_template_path") or {})
+        )
         .call()
     )
 

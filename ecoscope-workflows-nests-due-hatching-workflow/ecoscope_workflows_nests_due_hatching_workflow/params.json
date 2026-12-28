@@ -285,20 +285,6 @@
       "required": [],
       "title": "Base Maps"
     },
-    "report_template_path": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
-          "type": "string"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": "Report Template Path"
-    },
     "all_events": {
       "additionalProperties": false,
       "properties": {
@@ -639,7 +625,6 @@
       "time_range",
       "groupers",
       "base_maps",
-      "report_template_path",
       "all_events",
       "nests_color_overdue",
       "nests_color_due_soon",
